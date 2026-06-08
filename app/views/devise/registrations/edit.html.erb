@@ -1,0 +1,58 @@
+<div class="container my-5" style="max-width: 520px;">
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+
+      <h2 class="mb-4">
+        <i class="bi bi-gear me-2"></i>Mon compte
+      </h2>
+
+      <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
+
+        <% if resource.errors.any? %>
+          <div class="alert alert-danger">
+            <ul class="mb-0">
+              <% resource.errors.full_messages.each do |msg| %>
+                <li><%= msg %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <div class="mb-3">
+          <%= f.label :email, "Email", class: "form-label fw-semibold" %>
+          <%= f.email_field :email, autocomplete: "email", class: "form-control" %>
+        </div>
+
+        <div class="mb-3">
+          <%= f.label :password, "Nouveau mot de passe (laisser vide pour ne pas changer)",
+                      class: "form-label fw-semibold" %>
+          <%= f.password_field :password, autocomplete: "new-password", class: "form-control" %>
+        </div>
+
+        <div class="mb-3">
+          <%= f.label :password_confirmation, "Confirmer le nouveau mot de passe", class: "form-label fw-semibold" %>
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
+        </div>
+
+        <div class="mb-4">
+          <%= f.label :current_password, "Mot de passe actuel (obligatoire pour confirmer)",
+                      class: "form-label fw-semibold" %>
+          <%= f.password_field :current_password, autocomplete: "current-password", class: "form-control" %>
+        </div>
+
+        <%= f.submit "Mettre à jour", class: "btn btn-success w-100 mb-3" %>
+
+      <% end %>
+
+      <hr>
+
+      <h5 class="text-danger">Supprimer mon compte</h5>
+      <p class="text-muted small">Cette action est irréversible.</p>
+      <%= button_to "Supprimer mon compte", registration_path(resource_name),
+                    data: { turbo_confirm: "Es-tu vraiment sûr ?" },
+                    method: :delete,
+                    class: "btn btn-outline-danger" %>
+
+    </div>
+  </div>
+</div>

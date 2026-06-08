@@ -1,0 +1,110 @@
+<div class="container my-5" style="max-width: 820px;">
+
+  <% if @event.pending? %>
+    <div class="alert alert-warning">
+      <i class="bi bi-hourglass-split me-2"></i>
+      Ton événement est <strong>en attente de validation</strong> par l'équipe.
+      Il ne sera pas visible publiquement avant validation.
+    </div>
+  <% elsif @event.rejected? %>
+    <div class="alert alert-danger">
+      <i class="bi bi-x-circle me-2"></i>
+      Ton événement a été <strong>refusé</strong> par l'équipe.
+    </div>
+  <% end %>
+
+  <%= event_cover(@event, variant: :banner) %>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <h1 class="fw-bold mb-0"><%= @event.title %></h1>
+        <% if @event.free? %>
+          <span class="badge bg-success fs-6">GRATUIT</span>
+        <% else %>
+          <span class="badge bg-success fs-6"><%= @event.price %> €</span>
+        <% end %>
+      </div>
+
+      <p class="text-muted small mb-3">
+        <i class="bi bi-geo-alt me-1"></i><%= @event.location %>
+      </p>
+
+      <hr>
+
+      <p class="fs-5"><%= simple_format(@event.description) %></p>
+
+      <div class="row g-3 my-3">
+        <div class="col-md-6">
+          <div class="border rounded p-3">
+            <small class="text-muted d-block">Début</small>
+            <strong>
+              <i class="bi bi-calendar3 me-1"></i>
+              <%= @event.start_date.strftime("%d/%m/%Y à %H:%M") %>
+            </strong>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="border rounded p-3">
+            <small class="text-muted d-block">Fin</small>
+            <strong>
+              <i class="bi bi-calendar3 me-1"></i>
+              <%= @event.end_date.strftime("%d/%m/%Y à %H:%M") %>
+            </strong>
+            <small class="text-muted ms-2">(<%= @event.duration %> min)</small>
+          </div>
+        </div>
+      </div>
+
+      <p class="mb-2">
+        <i class="bi bi-person me-1"></i>
+        <strong>Organisé par :</strong> <%= @event.admin.email %>
+      </p>
+
+      <p class="mb-3">
+        <i class="bi bi-people me-1"></i>
+        <strong>Participants :</strong> <%= @event.attendances.count %>
+      </p>
+
+      <hr>
+
+      <%# === Boutons d'action === %>
+      <div class="d-flex gap-2 flex-wrap">
+
+        <%= link_to root_path, class: "btn btn-outline-secondary btn-sm" do %>
+          <i class="bi bi-arrow-left me-1"></i> Retour
+        <% end %>
+
+        <%# Bouton Rejoindre — visible pour les users connectés non-admin et non-participants %>
+        <% if user_signed_in? && @event.joinable_by?(current_user) %>
+          <%= link_to new_event_attendance_path(@event), class: "btn btn-primary btn-sm" do %>
+            <% if @event.free? %>
+              <i class="bi bi-check-circle me-1"></i> Rejoindre (gratuit)
+            <% else %>
+              <i class="bi bi-credit-card me-1"></i> Rejoindre — <%= @event.price %> €
+            <% end %>
+          <% end %>
+        <% elsif user_signed_in? && @event.participants.include?(current_user) %>
+          <span class="btn btn-success btn-sm disabled">
+            <i class="bi bi-check2-circle me-1"></i> Tu participes
+          </span>
+        <% elsif !user_signed_in? %>
+          <%= link_to new_user_session_path, class: "btn btn-primary btn-sm" do %>
+            <i class="bi bi-box-arrow-in-right me-1"></i> Connecte-toi pour rejoindre
+          <% end %>
+        <% end %>
+
+        <%# Bouton Admin — visible que pour le créateur %>
+        <% if user_signed_in? && @event.admin == current_user %>
+          <%= link_to event_attendances_path(@event), class: "btn btn-info btn-sm text-white" do %>
+            <i class="bi bi-gear me-1"></i> Mon espace événement
+          <% end %>
+        <% end %>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,73 @@
+<% if event.errors.any? %>
+  <div class="alert alert-danger">
+    <strong>Impossible d'enregistrer cet événement :</strong>
+    <ul class="mb-0 mt-2">
+      <% event.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: event, local: true, multipart: true do |f| %>
+
+  <div class="mb-3">
+    <%= f.label :cover_image, "Image de couverture (PNG/JPG, max 5 Mo)", class: "form-label fw-semibold" %>
+    <% if event.cover_image.attached? %>
+      <div class="mb-2">
+        <%= image_tag event.cover_thumbnail, class: "rounded shadow-sm", style: "max-height: 120px;" %>
+        <small class="text-muted d-block">Image actuelle — sélectionne un nouveau fichier pour la remplacer.</small>
+      </div>
+    <% end %>
+    <%= f.file_field :cover_image, accept: "image/png,image/jpeg,image/jpg,image/webp",
+                     class: "form-control" %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :title, "Titre", class: "form-label fw-semibold" %>
+    <%= f.text_field :title, class: "form-control", placeholder: "Ex: Soirée Ruby on Rails" %>
+    <div class="form-text">Entre 5 et 140 caractères.</div>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :description, "Description", class: "form-label fw-semibold" %>
+    <%= f.text_area :description, class: "form-control", rows: 4,
+                     placeholder: "Décris ton événement (20 à 1000 caractères)..." %>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-6 mb-3">
+      <%= f.label :start_date, "Date de début", class: "form-label fw-semibold" %>
+      <%= f.datetime_local_field :start_date, class: "form-control",
+            value: event.start_date&.strftime("%Y-%m-%dT%H:%M") %>
+    </div>
+    <div class="col-md-6 mb-3">
+      <%= f.label :duration, "Durée (minutes)", class: "form-label fw-semibold" %>
+      <%= f.number_field :duration, class: "form-control",
+                         step: 5, min: 5, placeholder: "120" %>
+      <div class="form-text">Multiple de 5 minutes.</div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-6 mb-3">
+      <%= f.label :price, "Prix (€)", class: "form-label fw-semibold" %>
+      <%= f.number_field :price, class: "form-control",
+                         min: 0, max: 1000, placeholder: "10" %>
+      <div class="form-text">Mets 0 pour un événement gratuit.</div>
+    </div>
+    <div class="col-md-6 mb-3">
+      <%= f.label :location, "Lieu", class: "form-label fw-semibold" %>
+      <%= f.text_field :location, class: "form-control",
+                       placeholder: "Cotonou — Cadjehoun" %>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mt-3">
+    <%= f.submit (event.new_record? ? "Publier l'événement" : "Mettre à jour"),
+                 class: "btn btn-success" %>
+    <%= link_to "Annuler", (event.persisted? ? event_path(event) : root_path),
+                class: "btn btn-outline-secondary" %>
+  </div>
+
+<% end %>

@@ -3,27 +3,135 @@
   <head>
     <title><%= content_for(:title) || "Event Freeka" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Event Freeka">
-    <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%# Bootstrap 5 + Icons %>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body class="bg-light">
+
+    <%# ---- Navbar ---- %>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+      <div class="container">
+        <%= link_to root_path, class: "navbar-brand fw-bold" do %>
+          <i class="bi bi-calendar2-event-fill me-1"></i> EventFreeka
+        <% end %>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <%= link_to "Accueil", root_path, class: "nav-link" %>
+            </li>
+            <% if user_signed_in? %>
+              <li class="nav-item">
+                <%= link_to new_event_path, class: "nav-link" do %>
+                  <i class="bi bi-plus-circle me-1"></i> Créer un événement
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+
+          <ul class="navbar-nav">
+            <% if user_signed_in? %>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                  <% if current_user.avatar.attached? %>
+                    <%= image_tag current_user.avatar_thumbnail,
+                                  class: "rounded-circle me-2",
+                                  style: "width: 28px; height: 28px; object-fit: cover;" %>
+                  <% else %>
+                    <i class="bi bi-person-circle me-1"></i>
+                  <% end %>
+                  <%= current_user.first_name.presence || current_user.email %>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li>
+                    <%= link_to user_path(current_user), class: "dropdown-item" do %>
+                      <i class="bi bi-person me-2"></i>Mon profil
+                    <% end %>
+                  </li>
+                  <li>
+                    <%= link_to edit_user_registration_path, class: "dropdown-item" do %>
+                      <i class="bi bi-gear me-2"></i>Email / mot de passe
+                    <% end %>
+                  </li>
+                  <% if current_user.administrator? %>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                      <%= link_to admin_root_path, class: "dropdown-item text-warning fw-semibold" do %>
+                        <i class="bi bi-shield-lock me-2"></i>Dashboard admin
+                      <% end %>
+                    </li>
+                  <% end %>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <%= button_to destroy_user_session_path, method: :delete,
+                                  class: "dropdown-item text-danger" do %>
+                      <i class="bi bi-box-arrow-right me-2"></i>Se déconnecter
+                    <% end %>
+                  </li>
+                </ul>
+              </li>
+            <% else %>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                  <i class="bi bi-person me-1"></i>S'inscrire / Se connecter
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li>
+                    <%= link_to new_user_registration_path, class: "dropdown-item" do %>
+                      <i class="bi bi-person-plus me-2"></i>S'inscrire
+                    <% end %>
+                  </li>
+                  <li>
+                    <%= link_to new_user_session_path, class: "dropdown-item" do %>
+                      <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                    <% end %>
+                  </li>
+                </ul>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <%# ---- Flash messages ---- %>
+    <div class="container mt-3">
+      <% flash.each do |type, msg| %>
+        <% bs_class = (type.to_s == "notice" || type.to_s == "success") ? "success" : "danger" %>
+        <div class="alert alert-<%= bs_class %> alert-dismissible fade show" role="alert">
+          <%= msg %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      <% end %>
+    </div>
+
     <%= yield %>
+
+    <footer class="ef-footer text-center mt-5">
+      <div class="container">
+        <small>
+          © <%= Time.current.year %> EventFreeka — Fait avec
+          <i class="bi bi-heart-fill text-danger"></i> en Rails
+        </small>
+      </div>
+    </footer>
+
   </body>
 </html>

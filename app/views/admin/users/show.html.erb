@@ -1,0 +1,29 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0"><%= @user.first_name %> <%= @user.last_name %></h1>
+  <div>
+    <%= link_to "← Retour", admin_users_path, class: "btn btn-outline-secondary btn-sm" %>
+    <%= link_to "Éditer", edit_admin_user_path(@user), class: "btn btn-primary btn-sm" %>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Email</dt><dd class="col-sm-9"><%= @user.email %></dd>
+      <dt class="col-sm-3">Prénom</dt><dd class="col-sm-9"><%= @user.first_name %></dd>
+      <dt class="col-sm-3">Nom</dt><dd class="col-sm-9"><%= @user.last_name %></dd>
+      <dt class="col-sm-3">Description</dt><dd class="col-sm-9"><%= @user.description.presence || "—" %></dd>
+      <dt class="col-sm-3">Rôle</dt>
+      <dd class="col-sm-9">
+        <% if @user.administrator? %>
+          <span class="badge bg-warning text-dark">Administrateur</span>
+        <% else %>
+          <span class="badge bg-secondary">Utilisateur</span>
+        <% end %>
+      </dd>
+      <dt class="col-sm-3">Inscrit le</dt><dd class="col-sm-9"><%= @user.created_at.strftime("%d/%m/%Y à %H:%M") %></dd>
+      <dt class="col-sm-3">Événements créés</dt><dd class="col-sm-9"><%= @user.administrated_events.count %></dd>
+      <dt class="col-sm-3">Participations</dt><dd class="col-sm-9"><%= @user.attendances.count %></dd>
+    </dl>
+  </div>
+</div>

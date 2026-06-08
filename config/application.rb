@@ -38,5 +38,10 @@ module EventFreeka
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    # Localisation
+    config.i18n.default_locale = :fr
+    config.i18n.available_locales = [:fr, :en]
+    config.time_zone = "Paris"
   end
 end

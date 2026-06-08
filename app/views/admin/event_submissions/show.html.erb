@@ -1,0 +1,48 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Examen de l'événement</h1>
+  <%= link_to "← Retour à la liste", admin_event_submissions_path, class: "btn btn-outline-secondary btn-sm" %>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+
+    <h2 class="fw-bold"><%= @event.title %></h2>
+
+    <p class="text-muted small">
+      Soumis par <strong><%= @event.admin.email %></strong>
+      le <%= @event.created_at.strftime("%d/%m/%Y à %H:%M") %>
+    </p>
+
+    <hr>
+
+    <p><%= simple_format(@event.description) %></p>
+
+    <ul class="list-unstyled">
+      <li><i class="bi bi-geo-alt me-1"></i> <strong>Lieu :</strong> <%= @event.location %></li>
+      <li><i class="bi bi-calendar3 me-1"></i> <strong>Début :</strong> <%= @event.start_date.strftime("%d/%m/%Y à %H:%M") %></li>
+      <li><i class="bi bi-clock me-1"></i> <strong>Durée :</strong> <%= @event.duration %> minutes</li>
+      <li><i class="bi bi-cash me-1"></i> <strong>Prix :</strong>
+        <% if @event.free? %>Gratuit<% else %><%= @event.price %> €<% end %>
+      </li>
+    </ul>
+
+    <hr>
+
+    <%# Boutons de décision %>
+    <div class="d-flex gap-2">
+      <%= button_to admin_event_submission_path(@event, decision: "approve"),
+                    method: :patch,
+                    class: "btn btn-success" do %>
+        <i class="bi bi-check-lg me-1"></i> Valider et publier
+      <% end %>
+
+      <%= button_to admin_event_submission_path(@event, decision: "reject"),
+                    method: :patch,
+                    data: { turbo_confirm: "Refuser cet événement ?" },
+                    class: "btn btn-danger" do %>
+        <i class="bi bi-x-lg me-1"></i> Refuser
+      <% end %>
+    </div>
+
+  </div>
+</div>

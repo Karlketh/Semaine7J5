@@ -1,0 +1,61 @@
+<%# Jumbotron-style hero %>
+<div class="bg-dark text-white py-5">
+  <div class="container">
+    <h1 class="display-4 fw-bold">Les événements près de chez toi</h1>
+    <p class="lead">
+      Découvre, propose, et rejoins des événements organisés par la communauté.
+    </p>
+    <% if user_signed_in? %>
+      <%= link_to new_event_path, class: "btn btn-warning btn-lg mt-2" do %>
+        <i class="bi bi-plus-circle me-1"></i> Créer mon événement
+      <% end %>
+    <% else %>
+      <%= link_to "S'inscrire pour proposer un événement",
+                  new_user_registration_path,
+                  class: "btn btn-warning btn-lg mt-2" %>
+    <% end %>
+  </div>
+</div>
+
+<div class="container my-5">
+  <h2 class="mb-4"><i class="bi bi-calendar2-week me-2"></i>À venir</h2>
+
+  <% if @events.empty? %>
+    <div class="text-center text-muted py-5">
+      <i class="bi bi-calendar-x display-4"></i>
+      <p class="mt-3">Aucun événement pour l'instant. Sois le premier à en proposer un !</p>
+    </div>
+  <% else %>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+      <% @events.each do |event| %>
+        <div class="col">
+          <div class="card h-100 shadow-sm card-hover">
+            <%= event_cover(event, variant: :thumb) %>
+            <div class="card-body">
+              <h5 class="card-title fw-bold"><%= event.title %></h5>
+              <p class="text-muted small mb-2">
+                <i class="bi bi-geo-alt me-1"></i><%= event.location %><br>
+                <i class="bi bi-calendar3 me-1"></i><%= l(event.start_date, format: :short) rescue event.start_date.strftime("%d/%m/%Y à %H:%M") %>
+              </p>
+              <p class="card-text"><%= truncate(event.description, length: 100) %></p>
+              <div class="d-flex justify-content-between align-items-center mt-3">
+                <% if event.free? %>
+                  <span class="badge bg-info text-dark">GRATUIT</span>
+                <% else %>
+                  <span class="badge bg-success"><%= event.price %> €</span>
+                <% end %>
+                <span class="badge bg-secondary">
+                  <i class="bi bi-people me-1"></i><%= event.attendances.count %>
+                </span>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent">
+              <%= link_to "Voir l'événement", event_path(event),
+                          class: "btn btn-outline-primary btn-sm w-100" %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

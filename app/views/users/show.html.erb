@@ -1,0 +1,58 @@
+<div class="container my-5" style="max-width: 760px;">
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+
+      <div class="d-flex align-items-center mb-3">
+        <div class="me-3">
+          <%= user_avatar(@user, size: :lg) %>
+        </div>
+        <div>
+          <h2 class="mb-0"><%= @user.first_name %> <%= @user.last_name %></h2>
+          <small class="text-muted"><%= @user.email %></small>
+        </div>
+      </div>
+
+      <hr>
+
+      <% if @user.description.present? %>
+        <p class="fst-italic">
+          <i class="bi bi-quote me-1 text-muted"></i><%= @user.description %>
+        </p>
+      <% else %>
+        <p class="text-muted fst-italic">Pas encore de description.</p>
+      <% end %>
+
+      <div class="d-flex gap-2 mt-4 flex-wrap">
+        <%= link_to edit_user_registration_path, class: "btn btn-outline-primary btn-sm" do %>
+          <i class="bi bi-gear me-1"></i>Email / mot de passe
+        <% end %>
+        <%= link_to edit_user_path(@user), class: "btn btn-outline-secondary btn-sm" do %>
+          <i class="bi bi-pencil me-1"></i>Modifier mon profil
+        <% end %>
+      </div>
+
+    </div>
+  </div>
+
+  <h4 class="mb-3"><i class="bi bi-calendar2-event me-2"></i>Mes événements</h4>
+
+  <% if @user.administrated_events.empty? %>
+    <p class="text-muted fst-italic">Tu n'as pas encore créé d'événement.</p>
+  <% else %>
+    <div class="list-group">
+      <% @user.administrated_events.order(start_date: :asc).each do |event| %>
+        <%= link_to event_path(event), class: "list-group-item list-group-item-action d-flex justify-content-between align-items-center" do %>
+          <div>
+            <strong><%= event.title %></strong>
+            <small class="text-muted d-block">
+              <%= event.start_date.strftime("%d/%m/%Y à %H:%M") %> · <%= event.location %>
+            </small>
+          </div>
+          <span class="badge bg-success rounded-pill"><%= event.price %> €</span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+</div>

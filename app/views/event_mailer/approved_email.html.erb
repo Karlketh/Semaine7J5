@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+  <head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"></head>
+  <body style="font-family: Arial, sans-serif; color: #333;">
+    <div style="max-width: 600px; margin: auto; padding: 20px;">
+      <h1 style="color: #28a745;">🎉 Ton événement est en ligne !</h1>
+      <p>Salut <%= @admin.first_name %>,</p>
+      <p>Bonne nouvelle : ton événement <strong><%= @event.title %></strong>
+         vient d'être validé par notre équipe et est maintenant visible
+         sur EventFreeka.</p>
+      <p>Les participants peuvent dès à présent s'inscrire.</p>
+      <p>À très vite,<br>L'équipe EventFreeka</p>
+    </div>
+  </body>
+</html>

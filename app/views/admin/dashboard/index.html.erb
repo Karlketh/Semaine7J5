@@ -1,0 +1,101 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">Bienvenue, <%= current_user.first_name %> 👋</h1>
+    <p class="text-muted mb-0">Voici un aperçu de l'activité d'EventFreeka.</p>
+  </div>
+</div>
+
+<%# === Statistiques === %>
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">Utilisateurs</div>
+        <div class="h2 mb-0"><%= @users_count %></div>
+        <i class="bi bi-people text-primary"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">En attente</div>
+        <div class="h2 mb-0 text-warning"><%= @pending_count %></div>
+        <i class="bi bi-hourglass-split text-warning"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">Publiés</div>
+        <div class="h2 mb-0 text-success"><%= @validated_count %></div>
+        <i class="bi bi-check-circle text-success"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">Participations</div>
+        <div class="h2 mb-0"><%= @attendances_count %></div>
+        <i class="bi bi-ticket-perforated text-info"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-hourglass-split me-2"></i>Derniers événements à valider</strong>
+        <%= link_to "Voir tout", admin_event_submissions_path, class: "small" %>
+      </div>
+      <div class="list-group list-group-flush">
+        <% if @recent_pending_events.empty? %>
+          <div class="list-group-item text-muted fst-italic text-center py-4">
+            Rien à valider 🎉
+          </div>
+        <% else %>
+          <% @recent_pending_events.each do |event| %>
+            <%= link_to admin_event_submission_path(event),
+                        class: "list-group-item list-group-item-action" do %>
+              <div class="d-flex justify-content-between">
+                <strong><%= event.title %></strong>
+                <small class="text-muted"><%= event.created_at.strftime("%d/%m/%Y") %></small>
+              </div>
+              <small class="text-muted">par <%= event.admin.email %></small>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-people me-2"></i>Nouveaux utilisateurs</strong>
+        <%= link_to "Voir tout", admin_users_path, class: "small" %>
+      </div>
+      <div class="list-group list-group-flush">
+        <% @recent_users.each do |user| %>
+          <%= link_to admin_user_path(user),
+                      class: "list-group-item list-group-item-action" do %>
+            <div class="d-flex justify-content-between">
+              <strong><%= user.first_name %> <%= user.last_name %></strong>
+              <small class="text-muted"><%= user.created_at.strftime("%d/%m/%Y") %></small>
+            </div>
+            <small class="text-muted"><%= user.email %></small>
+            <% if user.administrator? %>
+              <span class="badge bg-warning text-dark ms-2">Admin</span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,14 +1,31 @@
 Rails.application.routes.draw do
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
-
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  # Health check
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  # Devise : sign_in, sign_up, password recovery, edit profile
+  devise_for :users
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  # Page d'accueil = liste des événements
+  root to: "events#index"
+
+  # Profil utilisateur (show seulement, on bloque le reste dans le controller)
+  resources :users, only: [:show, :edit, :update]
+
+  # Événements + participations
+  resources :events do
+    resources :attendances, only: [:new, :create, :index]
+  end
+
+  # Retour Stripe Checkout
+  get "/checkout/success/:event_id", to: "attendances#success", as: :checkout_success
+  get "/checkout/cancel/:event_id",  to: "attendances#cancel",  as: :checkout_cancel
+
+  # === Dashboard administrateur ===
+  namespace :admin do
+    root to: "dashboard#index"
+    resources :users
+    resources :events
+    # Validation d'événements (resource fictive sans model)
+    resources :event_submissions, only: [:index, :show, :edit, :update]
+  end
 end

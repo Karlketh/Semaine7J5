@@ -1,0 +1,36 @@
+<div class="container my-5" style="max-width: 460px;">
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+
+      <h2 class="mb-4 text-center">
+        <i class="bi bi-key me-2"></i>Mot de passe oublié
+      </h2>
+
+      <p class="text-muted small">Entre ton email : tu recevras un lien pour réinitialiser ton mot de passe.</p>
+
+      <%= form_for(resource, as: resource_name, url: password_path(resource_name)) do |f| %>
+
+        <% if resource.errors.any? %>
+          <div class="alert alert-danger">
+            <ul class="mb-0">
+              <% resource.errors.full_messages.each do |msg| %>
+                <li><%= msg %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <div class="mb-3">
+          <%= f.label :email, "Email", class: "form-label fw-semibold" %>
+          <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control" %>
+        </div>
+
+        <%= f.submit "Envoyer les instructions", class: "btn btn-primary w-100" %>
+
+      <% end %>
+
+      <%= render "devise/shared/links" %>
+
+    </div>
+  </div>
+</div>

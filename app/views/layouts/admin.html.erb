@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Admin — EventFreeka</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+
+    <style>
+      body { background-color: #f0f3f8; }
+      .ef-admin-sidebar {
+        background-color: #1f2d3d;
+        color: #d8dde6;
+        min-height: 100vh;
+        padding-top: 1rem;
+      }
+      .ef-admin-sidebar a {
+        color: #d8dde6;
+        text-decoration: none;
+        display: block;
+        padding: .55rem 1.2rem;
+        border-left: 3px solid transparent;
+      }
+      .ef-admin-sidebar a:hover {
+        background-color: rgba(255,255,255,.06);
+        border-left-color: #ffb822;
+      }
+      .ef-admin-sidebar a.active {
+        background-color: rgba(255,255,255,.1);
+        border-left-color: #ffb822;
+        color: #fff;
+        font-weight: 600;
+      }
+      .ef-admin-sidebar .brand {
+        padding: 0 1.2rem 1rem;
+        border-bottom: 1px solid rgba(255,255,255,.1);
+        margin-bottom: 1rem;
+        font-weight: 700;
+        font-size: 1.2rem;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+
+        <%# Sidebar %>
+        <nav class="col-md-3 col-lg-2 ef-admin-sidebar">
+          <div class="brand">
+            <i class="bi bi-shield-lock-fill me-2 text-warning"></i> Admin
+          </div>
+
+          <%= link_to admin_root_path,
+                      class: ("active" if controller_name == "dashboard") do %>
+            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+          <% end %>
+
+          <%= link_to admin_event_submissions_path,
+                      class: ("active" if controller_name == "event_submissions") do %>
+            <i class="bi bi-hourglass-split me-2"></i> À valider
+            <% pending_count = Event.pending.count %>
+            <% if pending_count.positive? %>
+              <span class="badge bg-warning text-dark ms-1"><%= pending_count %></span>
+            <% end %>
+          <% end %>
+
+          <%= link_to admin_events_path,
+                      class: ("active" if controller_name == "events") do %>
+            <i class="bi bi-calendar2-event me-2"></i> Événements
+          <% end %>
+
+          <%= link_to admin_users_path,
+                      class: ("active" if controller_name == "users") do %>
+            <i class="bi bi-people me-2"></i> Utilisateurs
+          <% end %>
+
+          <hr style="border-color: rgba(255,255,255,.1);">
+
+          <%= link_to root_path do %>
+            <i class="bi bi-arrow-left me-2"></i> Retour au site
+          <% end %>
+
+          <%= button_to destroy_user_session_path, method: :delete,
+                        class: "btn btn-link text-decoration-none text-light w-100 text-start",
+                        style: "padding: .55rem 1.2rem; border: none;" do %>
+            <i class="bi bi-box-arrow-right me-2"></i> Se déconnecter
+          <% end %>
+        </nav>
+
+        <%# Contenu principal %>
+        <main class="col-md-9 col-lg-10 py-4 px-4">
+
+          <% flash.each do |type, msg| %>
+            <% bs_class = (type.to_s == "notice" || type.to_s == "success") ? "success" : "danger" %>
+            <div class="alert alert-<%= bs_class %> alert-dismissible fade show" role="alert">
+              <%= msg %>
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          <% end %>
+
+          <%= yield %>
+
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
